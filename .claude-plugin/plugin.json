@@ -1,0 +1,9 @@
+{
+  "name": "wstack",
+  "description": "Shared rigorous engineering workflows for GitHub Copilot CLI.",
+  "version": "0.1.0",
+  "author": {
+    "name": "wtgline"
+  },
+  "homepage": "https://github.com/wtgline/wstack"
+}

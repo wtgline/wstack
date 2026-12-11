@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+package_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+usage() {
+  echo "usage: wstack {install|uninstall|doctor|status|verify}"
+}
+
+cmd_install() {
+  "$package_dir/scripts/install-local.sh"
+  "$package_dir/scripts/verify-install.sh"
+}
+
+cmd_uninstall() {
+  "$package_dir/scripts/uninstall-local.sh"
+}
+
+cmd_doctor() {
+  "$package_dir/scripts/verify-package.sh"
+  if ! command -v copilot >/dev/null 2>&1; then
+    echo "Copilot CLI is required." >&2
+    return 1
+  fi
+  printf 'Copilot CLI found: '
+  copilot --version | head -1
+}
+
+cmd_status() {
+  "$package_dir/scripts/verify-install.sh"
+}
+
+cmd_verify() {
+  "$package_dir/scripts/verify-package.sh"
+  "$package_dir/scripts/verify-install.sh"
+}
+
+case "${1:-}" in
+  install) cmd_install ;;
+  uninstall) cmd_uninstall ;;
+  doctor) cmd_doctor ;;
+  status) cmd_status ;;
+  verify) cmd_verify ;;
+  *) usage; exit 2 ;;
+esac

@@ -1,0 +1,2 @@
+Imported upstream pstack 0.15.48 from cursor/plugins at commit
+b7b93c36be9bcc36a74db438e0fd385d660bc559; adapted for Copilot CLI.

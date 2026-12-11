@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="note-summary" content="William Stack user guide, with commands, all 61 skills, 22 playbooks, parity notes, and verification expectations.">
+  <meta name="note-status" content="active">
+  <meta name="note-tags" content="copilot, wstack, parity, agents, skills">
+  <title>wstack user and parity guide</title>
+  <style>
+:root {
+  color-scheme: light;
+  --page-bg: #fdf6ec;
+  --panel-bg: #fbebd5;
+  --text: #264653;
+  --muted: #7a5c46;
+  --border: #e9c46a;
+  --accent: #e76f51;
+  --accent-soft: #fde2d4;
+  --code-bg: #fbebd5;
+  --shadow-sm: 0 1px 3px #00000016;
+  --shadow-md: 0 4px 14px #0000000d;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text);
+  font: 16px/1.6 "DejaVu Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: "SF Mono", Menlo, Monaco, Consolas, monospace; }
+code { padding: .1rem .35rem; border-radius: .25rem; background: var(--code-bg); }
+pre { overflow-x: auto; margin: 1rem 0; padding: 1rem; border: 1px solid var(--border); border-radius: 6px; background: var(--code-bg); }
+pre code { padding: 0; background: none; }
+.progress { position: fixed; z-index: 100; inset: 0 auto auto 0; width: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--border)); }
+.shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 3rem; max-width: 1240px; margin: 0 auto; padding: 0 1.5rem; align-items: start; }
+.rail { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 2.25rem 0 3rem; }
+.rail-title, .rail-part, .eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.rail-title { margin-bottom: 1rem; color: var(--muted); }
+.rail-group { margin-bottom: 1.2rem; }
+.rail-part { display: block; margin-bottom: .35rem; color: var(--muted); font-size: .64rem; }
+.rail a { display: block; padding: .28rem .4rem .28rem .75rem; border-left: 2px solid var(--border); color: var(--muted); font-size: .86rem; line-height: 1.35; text-decoration: none; }
+.rail a:hover, .rail a.active { border-left-color: var(--accent); color: var(--accent); }
+.rail a.active { background: var(--accent-soft); font-weight: 700; }
+main { min-width: 0; padding: 4rem 0 5rem; }
+header { margin-bottom: 2rem; }
+.eyebrow { margin-bottom: .8rem; color: var(--accent); }
+h1, h2, h3 { font-family: "DejaVu Serif", Georgia, "Times New Roman", serif; line-height: 1.2; }
+h1 { max-width: 900px; margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.2rem); }
+h2 { margin: 0; padding-bottom: .45rem; border-bottom: 1px solid var(--border); font-size: clamp(1.4rem, 3vw, 1.9rem); scroll-margin-top: 1rem; }
+h3 { margin: 1.8rem 0 .7rem; font-size: 1.1rem; }
+.dek { max-width: 780px; color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1.2rem; color: var(--muted); font-size: .86rem; }
+section { margin-bottom: 3.4rem; }
+p, ul, ol { margin: .8rem 0; }
+ul, ol { padding-left: 1.3rem; }
+li { margin: .3rem 0; }
+.lead, .callout { margin: 1.2rem 0; padding: 1rem 1.15rem; border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; background: var(--accent-soft); }
+.callout.warning { border-left-color: var(--border); background: var(--panel-bg); }
+.label { display: block; margin-bottom: .25rem; color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tag { display: inline-block; margin: .08rem .2rem .08rem 0; padding: .12rem .5rem; border: 1px solid var(--border); border-radius: 999px; background: var(--panel-bg); color: var(--muted); font-size: .76rem; font-weight: 650; }
+.tag.supported { border-color: var(--text); color: var(--text); }
+.tag.partial { border-color: var(--accent); color: var(--text); }
+.catalog {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--page-bg);
+}
+.catalog > summary {
+  cursor: pointer;
+  padding: .8rem 1rem;
+  color: var(--text);
+  font-weight: 700;
+  list-style: none;
+}
+.catalog > summary::-webkit-details-marker { display: none; }
+.catalog > summary::after { content: "Show"; float: right; color: var(--accent); font-size: .78rem; }
+.catalog[open] > summary::after { content: "Hide"; }
+.catalog > .table-wrap { margin: 0; padding: 0 1rem 1rem; }
+.prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin: 1.1rem 0; }
+.prompt {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-bg);
+}
+.prompt h3 { margin: 0 0 .45rem; font-size: 1rem; }
+.prompt code { display: block; padding: .7rem; white-space: pre-wrap; line-height: 1.45; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin: 1.1rem 0; }
+.card { padding: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); box-shadow: var(--shadow-sm); }
+.card h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.card p { margin: .35rem 0; color: var(--muted); font-size: .9rem; }
+.metric { display: block; margin-bottom: .2rem; color: var(--accent); font-size: 2rem; font-weight: 750; line-height: 1; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1rem 0 1.4rem; background: var(--page-bg); }
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .91rem; }
+th, td { padding: .7rem .85rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: var(--panel-bg); color: var(--muted); font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; }
+tbody tr:hover { background: var(--accent-soft); }
+.toc-mobile { display: none; }
+.toc-mobile summary { cursor: pointer; padding: .85rem 1rem; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; list-style: none; text-transform: uppercase; }
+.toc-mobile summary::-webkit-details-marker { display: none; }
+.toc-mobile summary::after { content: "▾"; float: right; }
+.toc-mobile[open] summary::after { content: "▴"; }
+.toc-mobile .inner { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0 1rem 1rem; }
+.toc-mobile a { display: block; padding: .15rem 0; color: var(--text); font-size: .88rem; }
+.totop { position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 60; display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--page-bg); color: var(--muted); box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; }
+.totop.show { opacity: 1; pointer-events: auto; }
+footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .82rem; }
+@media (max-width: 1000px) {
+  .shell { display: block; max-width: 860px; }
+  .rail { display: none; }
+  .toc-mobile { display: block; margin-bottom: 2rem; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-bg); }
+}
+@media (max-width: 720px) {
+  main { padding-top: 2rem; }
+  .cards, .prompt-grid { grid-template-columns: 1fr; }
+  .toc-mobile .inner { grid-template-columns: 1fr; }
+  body { font-size: 15px; }
+}
+@media print {
+  .rail, .progress, .totop, .toc-mobile { display: none; }
+  .shell { display: block; max-width: none; }
+  main { padding: 0; }
+}
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="shell">
+    <aside class="rail" aria-label="On this page">
+      <div class="rail-title">On this page</div>
+      <div class="rail-group">
+        <span class="rail-part">Overview</span>
+        <a href="#answer">Current answer</a>
+        <a href="#inventory">Package inventory</a>
+      </div>
+      <div class="rail-group">
+        <span class="rail-part">Parity</span>
+        <a href="#matrix">Parity matrix</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#limits">Limits and substitutions</a>
+      </div>
+      <div class="rail-group">
+        <span class="rail-part">Use</span>
+        <a href="#install">Install and verify</a>
+        <a href="#start">Start a task</a>
+        <a href="#playbooks">Playbook guide</a>
+        <a href="#skills">Skill guide</a>
+        <a href="#recipes">Daily recipes</a>
+        <a href="#maintenance">Maintenance</a>
+      </div>
+    </aside>
+
+    <main id="top">
+      <header>
+        <div class="eyebrow">wstack · William Stack</div>
+        <h1>wstack user and parity guide</h1>
+        <p class="dek">How to use every skill and playbook, what wstack preserves from Cursor pstack, and where Copilot uses a different runtime feature.</p>
+        <div class="meta">
+          <span>Upstream reference: cursor/plugins pstack 0.15.48</span>
+          <span>Target: GitHub Copilot CLI</span>
+          <span>Policy: mai-code-2, then one gpt-6.2-sol fallback</span>
+        </div>
+      </header>
+
+      <details class="toc-mobile">
+        <summary>On this page</summary>
+        <div class="inner">
+          <div>
+            <a href="#answer">Current answer</a>
+            <a href="#inventory">Package inventory</a>
+            <a href="#matrix">Parity matrix</a>
+          </div>
+          <div>
+            <a href="#architecture">Architecture</a>
+            <a href="#limits">Limits and substitutions</a>
+            <a href="#install">Install and verify</a>
+            <a href="#start">Start a task</a>
+            <a href="#playbooks">Playbook guide</a>
+            <a href="#skills">Skill guide</a>
+            <a href="#recipes">Daily recipes</a>
+            <a href="#maintenance">Maintenance</a>
+          </div>
+        </div>
+      </details>
+
+      <section id="answer">
+        <h2>Current answer</h2>
+        <div class="lead">
+          <span class="label">Decision</span>
+          wstack means William Stack. It is a Copilot-native package for the engineering method, skill catalog, playbooks, worker style, and verification discipline. Cursor-only runtime features use Copilot substitutions or explicit skips.
+        </div>
+        <p>The package preserves the reusable parts of upstream pstack. It does not claim that Copilot can reproduce Cursor Automations, Cursor Bugbot, Cursor cloud agents, or Cursor custom modes.</p>
+        <div class="cards">
+          <div class="card">
+            <span class="metric">61</span>
+            <h3>Skills</h3>
+            <p>59 upstream skills plus the Copilot mode and setup entry points.</p>
+          </div>
+          <div class="card">
+            <span class="metric">22</span>
+            <h3>Playbooks</h3>
+            <p>The complete upstream playbook set, read through the Copilot adapter.</p>
+          </div>
+          <div class="card">
+            <span class="metric">3</span>
+            <h3>Agents</h3>
+            <p>Two wstack worker roles plus the comment review agent.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="inventory">
+        <h2>Package inventory</h2>
+        <p>The package is split by responsibility. The shared catalog directory is the source of truth.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Component</th><th>Contents</th><th>Copilot use</th></tr></thead>
+            <tbody>
+              <tr><td><code>skills/</code></td><td>61 skills and supporting references</td><td>Loaded globally for Copilot and GitHub Copilot</td></tr>
+              <tr><td><code>skills/wstack-engine/playbooks/</code></td><td>22 workflow playbooks</td><td>Selected by <code>wstack-mode</code></td></tr>
+              <tr><td><code>agents/</code></td><td>Worker, compatibility, and comment review agents</td><td>Registered under <code>$COPILOT_HOME/agents</code></td></tr>
+              <tr><td><code>adapters/copilot.md</code></td><td>Tool mapping and model policy</td><td>Overrides Cursor-era orchestration</td></tr>
+              <tr><td><code>scripts/</code> and CLI</td><td>Install, uninstall, status, doctor, and verify</td><td>Maintains personal registrations</td></tr>
+              <tr><td><code>docs/</code></td><td>Usage guide, harness guide, upstream guide, and this wstack guide</td><td>Reference and review material</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="matrix">
+        <h2>Parity matrix</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>wstack capability</th><th>Status</th><th>Copilot implementation</th><th>Important difference</th></tr></thead>
+            <tbody>
+              <tr><td>Agent skills</td><td><span class="tag supported">Supported</span></td><td>All upstream skills are registered as personal skills.</td><td>The Copilot adapter is read first.</td></tr>
+              <tr><td>Engineering playbooks</td><td><span class="tag supported">Supported</span></td><td>All 22 playbooks remain available.</td><td>Todo and tool names are mapped to Copilot.</td></tr>
+              <tr><td>Custom worker agents</td><td><span class="tag supported">Supported</span></td><td>Three markdown agents are registered globally.</td><td>Agent frontmatter is Copilot-compatible.</td></tr>
+              <tr><td>Parallel workers</td><td><span class="tag supported">Supported</span></td><td>Copilot <code>task</code> agents or a dynamic workflow.</td><td>Every worker uses the MAI-first model policy with a GPT-6.2 Sol fallback.</td></tr>
+              <tr><td>Model role configuration</td><td><span class="tag partial">Adapted</span></td><td>MAI Code 2 for all delegated work, with one GPT-6.2 Sol fallback.</td><td>No per-role model list, Auto, or Anthropic fallback.</td></tr>
+              <tr><td>Todo tracking</td><td><span class="tag supported">Supported</span></td><td>Session todo state.</td><td>Playbook phases are copied into the active session.</td></tr>
+              <tr><td>Verification scripts</td><td><span class="tag supported">Supported</span></td><td>Package, discovery, agent, and lifecycle checks.</td><td>Project commands remain the authority for code behavior.</td></tr>
+              <tr><td>Long-running loops</td><td><span class="tag partial">Replaced</span></td><td>Copilot scheduled prompts or dynamic workflows.</td><td>Cursor <code>/loop</code> is not used.</td></tr>
+              <tr><td>Custom mode persistence</td><td><span class="tag partial">Replaced</span></td><td>Always-loaded personal instruction.</td><td>It applies to Copilot and GitHub Copilot CLI sessions at startup.</td></tr>
+              <tr><td>Cursor Automations</td><td><span class="tag partial">Replaced</span></td><td>Scheduled prompt or workflow for supported cases.</td><td>Cursor routine editors and webhooks have no direct Copilot equivalent.</td></tr>
+              <tr><td>Cursor cloud agents</td><td><span class="tag partial">Replaced</span></td><td>Local agent or isolated worktree.</td><td>The Cursor cloud dashboard and hosted machine are unavailable.</td></tr>
+              <tr><td>Bugbot automation</td><td><span class="tag partial">Adapted</span></td><td>Inspect existing PR comments and checks through the forge.</td><td>Copilot does not start or configure Cursor Bugbot.</td></tr>
+              <tr><td>Benny automation pack</td><td><span class="tag partial">Not installed</span></td><td>Not part of this package.</td><td>The upstream package depended on Cursor Slack automations and webhooks.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <pre><code>User request
+    |
+    v
+Personal startup instruction
+    |
+    v
+wstack-mode
+    |
+    +-- classify task
+    +-- read one playbook
+    +-- load focused skills
+    +-- delegate bounded work
+    |
+    v
+Repository tools and tests
+    |
+    v
+Verified result</code></pre>
+        <p>The startup instruction is global, but repository instructions remain higher priority for repository-specific behavior. The adapter owns only the differences between Cursor wstack and Copilot.</p>
+        <div class="callout warning">
+          <span class="label">Boundary</span>
+          The installer changes personal registrations. It does not install the package into the target code repository.
+        </div>
+      </section>
+
+      <section id="limits">
+        <h2>Limits and substitutions</h2>
+        <p>Use the following rule when a playbook asks for an unavailable Cursor feature: skip only the unsupported operation, state the reason once, and continue the remaining steps when their inputs still exist.</p>
+        <ul>
+          <li><code>/loop</code> becomes a Copilot scheduled prompt or dynamic workflow.</li>
+          <li>Cursor Automations become supported Copilot schedules or workflows.</li>
+          <li>Cursor cloud workers become local workers or isolated worktrees.</li>
+          <li>Cursor Bugbot becomes an existing review comment or check to inspect.</li>
+          <li>Cursor model lists become the MAI-first model policy with a GPT-6.2 Sol fallback.</li>
+        </ul>
+        <p>There is no retained evidence that these substitutions reproduce the internal Cursor runtime. The parity claim covers the observable workflow, not Cursor's hosted implementation.</p>
+      </section>
+
+      <section id="install">
+        <h2>Install and verify</h2>
+        <pre><code>bin/catalog doctor wstack
+bin/catalog install wstack
+tools/wstack/wstack verify</code></pre>
+        <p>The installer registers 61 skills, creates three agent links, and adds one marked startup block. Start a new Copilot or GitHub Copilot CLI session after installation.</p>
+        <h3>Expected verification output</h3>
+        <pre><code>Package OK: 61 skills, 22 playbooks
+Discovered 61 enabled skills
+Install OK: startup instruction, worker agents, and all skills discovered</code></pre>
+      </section>
+
+      <section id="start">
+        <h2>Start a task</h2>
+        <p>You normally start with the outcome, not a skill name. The global startup instruction loads <code>wstack-mode</code> for non-trivial engineering work. It selects a playbook, loads the needed skills, and turns the playbook phases into session todos.</p>
+        <div class="prompt-grid">
+          <div class="prompt">
+            <h3>Investigate</h3>
+            <code>/wstack-mode Investigate why message edits return 401. Reproduce it, trace the first failing boundary, and stop at a verified root cause.</code>
+          </div>
+          <div class="prompt">
+            <h3>Fix a bug</h3>
+            <code>/wstack-mode Fix the 401 regression. Add a regression test when the local test path is cheap, then run the smallest targeted and end-to-end checks.</code>
+          </div>
+          <div class="prompt">
+            <h3>Build a feature</h3>
+            <code>/wstack-mode Add retry-safe attachment upload. Define the state shape first and verify retries do not create duplicate messages.</code>
+          </div>
+          <div class="prompt">
+            <h3>Review a change</h3>
+            <code>/interrogate Review PR 123. Find only issues you can prove from the diff, existing tests, or a focused run. Separate blockers from noise.</code>
+          </div>
+        </div>
+        <h3>Use a skill directly when the workflow is obvious</h3>
+        <pre><code>/how explain the message edit call path
+/why was the retry moved into the provider layer
+/architect this attachment upload state machine
+/tdd fix this parser with a failing test first
+/swarm review these six independent packages</code></pre>
+        <p>Playbooks are not standalone slash skills. Ask for the mode or describe the task. For example, use <code>/wstack-mode</code> with a request for a bug fix, refactor, performance investigation, prototype, PR babysit, or shipping run.</p>
+      </section>
+
+      <section id="playbooks">
+        <h2>Playbook guide</h2>
+        <p>A playbook is the ordered operating procedure for a task shape. The mode picks one and carries its verification requirements through the run.</p>
+        <div class="table-wrap"><table><thead><tr><th>Playbook</th><th>Use it when</th><th>Prompt pattern</th><th>Expected result</th></tr></thead><tbody><tr><td><code>investigation</code></td><td>Understand current behavior or answer a technical question.</td><td><code>/wstack-mode Investigate X and stop at a cited current-state model.</code></td><td>Read-only trace with evidence and open unknowns.</td></tr><tr><td><code>bug-fix</code></td><td>Fix a reproducible defect.</td><td><code>/wstack-mode Reproduce X, fix the root cause, and verify it.</code></td><td>Failure proof, focused fix, regression evidence.</td></tr><tr><td><code>perf-issue</code></td><td>Diagnose and improve one slow path.</td><td><code>/wstack-mode Trace this latency regression and improve it.</code></td><td>Baseline, limiter, fix, and post-check.</td></tr><tr><td><code>hillclimb</code></td><td>Make repeated measured gains toward a target.</td><td><code>/wstack-mode Reach N ms without changing correctness.</code></td><td>One accepted, measured change per iteration.</td></tr><tr><td><code>runtime-forensics</code></td><td>Diagnose a live leak, spin, glitch, or wedge.</td><td><code>/wstack-mode Diagnose this live idle CPU issue.</code></td><td>Live instrumentation, cause, and fix.</td></tr><tr><td><code>trace-forensics</code></td><td>Analyze a profile, trace, spindump, or heap snapshot.</td><td><code>/wstack-mode Analyze this trace and find the dominant cause.</code></td><td>Artifact-backed timeline and next change.</td></tr><tr><td><code>feature</code></td><td>Build new behavior.</td><td><code>/wstack-mode Add retry-safe attachment upload.</code></td><td>Data shape, implementation, tests, and docs.</td></tr><tr><td><code>refactoring</code></td><td>Change structure while preserving behavior.</td><td><code>/wstack-mode Refactor X without changing behavior.</code></td><td>Small green steps and old API removal.</td></tr><tr><td><code>prototype</code></td><td>Settle a design choice by observation.</td><td><code>/wstack-mode Prototype two state picker designs.</code></td><td>Disposable comparison and a decision.</td></tr><tr><td><code>visual-parity</code></td><td>Match an existing UI exactly.</td><td><code>/wstack-mode Make the replacement screen pixel-equivalent.</code></td><td>Visual diff and behavior checks.</td></tr><tr><td><code>authoring-a-skill</code></td><td>Create or repair a reusable skill.</td><td><code>/wstack-mode Author a lab validation skill.</code></td><td>Discoverable skill, examples, and checks.</td></tr><tr><td><code>eval</code></td><td>Measure a prompt or skill change.</td><td><code>/wstack-mode Evaluate this prompt across three cases.</code></td><td>Controlled candidates and scored results.</td></tr><tr><td><code>babysit</code></td><td>Make a PR review-ready.</td><td><code>/wstack-mode Babysit PR 123 until clean.</code></td><td>Resolved findings, green checks, concise status.</td></tr><tr><td><code>shipping</code></td><td>Verify and land an authorized change.</td><td><code>/wstack-mode Verify and land this stack.</code></td><td>Preconditions re-read and landing verified.</td></tr><tr><td><code>autonomous-run</code></td><td>Drive a bounded run without waiting.</td><td><code>/wstack-mode Keep working until this predicate passes.</code></td><td>Decision trail and final evidence or blocker.</td></tr><tr><td><code>autopilot-full</code></td><td>Build and land independent PRs.</td><td><code>/wstack-mode Build and land these independent fixes.</code></td><td>One owner per PR and verified landing.</td></tr><tr><td><code>autopilot-stack</code></td><td>Build dependent PRs for review only.</td><td><code>/wstack-mode Build this dependent PR stack for review.</code></td><td>Ordered PRs with verified dependencies.</td></tr><tr><td><code>session-pickup</code></td><td>Resume a prior partial run.</td><td><code>/wstack-mode Pick up the retry investigation.</code></td><td>Recovered state and the next proven phase.</td></tr><tr><td><code>pause-safely</code></td><td>Stop in a resumable state.</td><td><code>/wstack-mode Pause this run without losing evidence.</code></td><td>Checkpoint, branch, and exact resume step.</td></tr><tr><td><code>multi-phase-plan</code></td><td>Plan large or stacked work before implementation.</td><td><code>/wstack-mode Plan this migration across three phases.</code></td><td>Outcome, phases, dependencies, risks, and checks.</td></tr><tr><td><code>worktree-cleanup</code></td><td>Reclaim stale worktrees safely.</td><td><code>/wstack-mode Clean stale worktrees and simulators.</code></td><td>Ownership checked and deletion verified.</td></tr><tr><td><code>opening-a-pr</code></td><td>Create a review-ready PR.</td><td><code>/wstack-mode Open a PR for this verified change.</code></td><td>Ordered commits and complete PR description.</td></tr></tbody></table></div>
+      </section>
+
+      <section id="skills">
+        <h2>Skill guide</h2>
+        <p>Skills are focused capabilities. Use the mode for complete work and invoke a skill directly for a single step. Open each group for the full command pattern and expected result.</p>
+        <details class="catalog"><summary>Entry points and setup (5 skills)</summary><div class="table-wrap"><table><thead><tr><th>Skill</th><th>What it does</th><th>How to invoke it</th><th>Expected result</th></tr></thead><tbody><tr><td><code>/wstack-mode</code></td><td>Default engineering router for rigorous Copilot work. Use for any non-trivial investigation, design, implementation, debugging, review, migration, performance, verification, or shipping task. Selects a wstack playbook and adapts Cursor-era instructions for GitHub Copilot CLI.</td><td><code>/wstack-mode &lt;goal&gt;. Stop when &lt;proof command or observation&gt; passes.</code></td><td>Selected playbook, session todos, verified artifact, concise result.</td></tr><tr><td><code>/wstack-setup</code></td><td>Install or verify the user&#x27;s personal wstack package across Copilot CLI Copilot sessions.</td><td><code>/wstack-setup</code></td><td>Install or verify the user&#x27;s personal wstack package across Copilot CLI Copilot sessions.</td></tr><tr><td><code>/wstack-help</code></td><td>Guides users through wstack setup, /wstack-engine, and picking the skill, playbook, or principle for a task. Type /wstack-help with a question.</td><td><code>/wstack-help &lt;task, scope, and proof&gt;</code></td><td>Guides users through wstack setup, /wstack-engine, and picking the skill, playbook, or principle for a task.</td></tr><tr><td><code>/wstack-engine</code></td><td>wstack&#x27;s agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for wstack, /wstack-engine, or requests to work in this style.</td><td><code>/wstack-engine &lt;goal&gt;. Stop when &lt;proof command or observation&gt; passes.</code></td><td>Selected playbook, session todos, verified artifact, concise result.</td></tr><tr><td><code>/wstack-setup-legacy</code></td><td>Compatibility entry point for wstack setup. Installs and verifies the shared personal package from its project directory.</td><td><code>/wstack-setup-legacy</code></td><td>Compatibility entry point for wstack setup.</td></tr></tbody></table></div></details>
+<details class="catalog"><summary>Understand and design (14 skills)</summary><div class="table-wrap"><table><thead><tr><th>Skill</th><th>What it does</th><th>How to invoke it</th><th>Expected result</th></tr></thead><tbody><tr><td><code>/architect</code></td><td>Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, &#x27;architect this&#x27;, &#x27;design this&#x27;, or non-trivial work where jumping to code would lock in the wrong shape.</td><td><code>/architect &lt;task, scope, and proof&gt;</code></td><td>Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in.</td></tr><tr><td><code>/automate-me</code></td><td>Use for &quot;automate me&quot;, &quot;create/update/refresh my -mode skill&quot;, &quot;turn/capture my preferences or working style into a skill&quot;, or wanting agents to follow how the user works. Drafts or revises a personal -mode skill via create-skill + unslop, optionally pulling fresh evidence from recent transcripts.</td><td><code>/automate-me &lt;task, scope, and proof&gt;</code></td><td>Use for &quot;automate me&quot;, &quot;create/update/refresh my -mode skill&quot;, &quot;turn/capture my preferences or working style into a skill&quot;, or wanting agents to follow how the user works.</td></tr><tr><td><code>/blast-radius</code></td><td>Find what a change could break somewhere else before it ships, beyond the diff, and prove the one fact it&#x27;s safe because of by running real code instead of writing it up. Use for &#x27;blast radius of X&#x27;, &#x27;what could this break&#x27;, or reviewing a small diff you don&#x27;t trust.</td><td><code>/blast-radius &lt;task, scope, and proof&gt;</code></td><td>Find what a change could break somewhere else before it ships, beyond the diff, and prove the one fact it&#x27;s safe because of by running real code instead of writing it up.</td></tr><tr><td><code>/bro</code></td><td>Restate the last message in plain human language, with no jargon.</td><td><code>/bro &lt;task, scope, and proof&gt;</code></td><td>Restate the last message in plain human language, with no jargon.</td></tr><tr><td><code>/correct</code></td><td>Find the mistakes agents keep repeating in this repo and make each one impossible. Try architecture first, then types, then a lint whose error names the fix, then a test, and write docs last. Prove each check fails on a real past mistake. Repeat this each time the operator corrects you. Use for /correct.</td><td><code>/correct &lt;task, scope, and proof&gt;</code></td><td>Find the mistakes agents keep repeating in this repo and make each one impossible.</td></tr><tr><td><code>/figure-it-out</code></td><td>Design an auditable playbook when no narrower one fits: a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigor to the task, runs a hypothesis loop, and logs decisions. Use for /figure-it-out or &#x27;figure it out&#x27;.</td><td><code>/figure-it-out &lt;task, scope, and proof&gt;</code></td><td>Design an auditable playbook when no narrower one fits: a large migration, an ambitious multi-part change, or work a human reviews after stepping away.</td></tr><tr><td><code>/how</code></td><td>Use for &quot;how does X work&quot;, code walkthroughs before changing something, and placement / ownership / layering questions (&quot;where should this live&quot;, &quot;which package owns this&quot;, &quot;is this the right layer&quot;). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation.</td><td><code>/how &lt;task, scope, and proof&gt;</code></td><td>Use for &quot;how does X work&quot;, code walkthroughs before changing something, and placement / ownership / layering questions (&quot;where should this live&quot;, &quot;which package owns this&quot;, &quot;is this the right layer&quot;).</td></tr><tr><td><code>/in-your-own-words</code></td><td>Restate in your own words what you think the user&#x27;s goals are and what problem they&#x27;re trying to solve. Use for /in-your-own-words.</td><td><code>/in-your-own-words &lt;task, scope, and proof&gt;</code></td><td>Restate in your own words what you think the user&#x27;s goals are and what problem they&#x27;re trying to solve.</td></tr><tr><td><code>/recall</code></td><td>Reconstruct your recent working context from your own chat history, live state, and the shared record (user reports, prior fixes, incidents), then hand back a tight current-state brief. Use for &#x27;recall my work on X&#x27;, &#x27;catch me up&#x27;, &#x27;what have I been working on&#x27;, &#x27;where did I leave off&#x27;, before starting or resuming work.</td><td><code>/recall &lt;task, scope, and proof&gt;</code></td><td>Reconstruct your recent working context from your own chat history, live state, and the shared record (user reports, prior fixes, incidents), then hand back a tight current-state brief.</td></tr><tr><td><code>/reflect</code></td><td>Mine the active transcript for durable learnings and route each to a concrete edit on an existing skill. Use when the user says reflect.</td><td><code>/reflect &lt;task, scope, and proof&gt;</code></td><td>Mine the active transcript for durable learnings and route each to a concrete edit on an existing skill.</td></tr><tr><td><code>/reframe</code></td><td>Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them. Use for /reframe.</td><td><code>/reframe &lt;task, scope, and proof&gt;</code></td><td>Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them.</td></tr><tr><td><code>/sharpen</code></td><td>Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen.</td><td><code>/sharpen &lt;task, scope, and proof&gt;</code></td><td>Make a task deeper, not bigger, then rewrite the prompt.</td></tr><tr><td><code>/teach</code></td><td>Explain a body of work plainly so a person actually understands it. Runs the `how` and `why` skills and weaves what they find into one clear explanation. Use for &#x27;teach me this&#x27;, &#x27;help me really understand X&#x27;, &#x27;explain this change or subsystem to me&#x27;.</td><td><code>/teach &lt;task, scope, and proof&gt;</code></td><td>Explain a body of work plainly so a person actually understands it.</td></tr><tr><td><code>/why</code></td><td>Use for &#x27;why does X work this way&#x27;, &#x27;why we picked Y&#x27;, design rationale, regressions, postmortems, or data-backed thresholds. Returns a cited read on decisions and tradeoffs. Use how for runtime behavior.</td><td><code>/why &lt;task, scope, and proof&gt;</code></td><td>Use for &#x27;why does X work this way&#x27;, &#x27;why we picked Y&#x27;, design rationale, regressions, postmortems, or data-backed thresholds.</td></tr></tbody></table></div></details>
+<details class="catalog"><summary>Build, review, and communicate (10 skills)</summary><div class="table-wrap"><table><thead><tr><th>Skill</th><th>What it does</th><th>How to invoke it</th><th>Expected result</th></tr></thead><tbody><tr><td><code>/arena</code></td><td>Spawn N parallel candidates at the same task, pick a base, graft the strongest parts of the losers into it. Use for /arena, &#x27;arena this&#x27;, &#x27;throw it in the arena&#x27;, or when one attempt at a non-trivial artifact would lock in the wrong shape.</td><td><code>/arena &lt;task, scope, and proof&gt;</code></td><td>Spawn N parallel candidates at the same task, pick a base, graft the strongest parts of the losers into it.</td></tr><tr><td><code>/interrogate</code></td><td>Use for &quot;interrogate&quot;, &quot;adversarial review&quot;, &quot;multi-model review&quot;, &quot;challenge this&quot;, &quot;stress test this code&quot;, &quot;find blind spots&quot;, or &quot;tear this apart&quot;. Adversaries try to break a change or design, and only findings proven by a run survive.</td><td><code>/interrogate &lt;task, scope, and proof&gt;</code></td><td>Use for &quot;interrogate&quot;, &quot;adversarial review&quot;, &quot;multi-model review&quot;, &quot;challenge this&quot;, &quot;stress test this code&quot;, &quot;find blind spots&quot;, or &quot;tear this apart&quot;.</td></tr><tr><td><code>/make-bot-ui</code></td><td>Use when building a custom UI (page, dashboard, buttons) that should wake a Grok Bot over a webhook, when the user must provide a webhook sender key, or when exposing that UI on Tailscale.</td><td><code>/make-bot-ui &lt;task, scope, and proof&gt;</code></td><td>A Copilot-adapted implementation or an explicit unsupported Cursor webhook note.</td></tr><tr><td><code>/no-comments</code></td><td>Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints.</td><td><code>/no-comments &lt;task, scope, and proof&gt;</code></td><td>Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints.</td></tr><tr><td><code>/statechart</code></td><td>Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart. The report gives the shortest path to each state that breaks a rule. Use for /statechart, or to show a bug as a path through states.</td><td><code>/statechart &lt;task, scope, and proof&gt;</code></td><td>Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart.</td></tr><tr><td><code>/swarm</code></td><td>Fan out N parallel workers, drain them, and return one report. Use for /swarm, &#x27;swarm this&#x27;, or parallel coverage, races, gauntlets, and exploration.</td><td><code>/swarm &lt;task, scope, and proof&gt;</code></td><td>Fan out N parallel workers, drain them, and return one report.</td></tr><tr><td><code>/tdd</code></td><td>Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test target. Skip when the test path is unclear, expensive, integration-heavy, or not requested.</td><td><code>/tdd &lt;task, scope, and proof&gt;</code></td><td>Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test target.</td></tr><tr><td><code>/technical-writing</code></td><td>Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages.</td><td><code>/technical-writing &lt;task, scope, and proof&gt;</code></td><td>Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax.</td></tr><tr><td><code>/typescript-best-practices</code></td><td>TypeScript best practices. Use when reading or editing any .ts or .tsx file.</td><td><code>/typescript-best-practices &lt;task, scope, and proof&gt;</code></td><td>TypeScript best practices.</td></tr><tr><td><code>/unslop</code></td><td>Cut AI tells from any writing.</td><td><code>/unslop &lt;task, scope, and proof&gt;</code></td><td>Cut AI tells from any writing.</td></tr></tbody></table></div></details>
+<details class="catalog"><summary>Verification and maintenance (8 skills)</summary><div class="table-wrap"><table><thead><tr><th>Skill</th><th>What it does</th><th>How to invoke it</th><th>Expected result</th></tr></thead><tbody><tr><td><code>/benchmark-checklist</code></td><td>Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured.</td><td><code>/benchmark-checklist &lt;task, scope, and proof&gt;</code></td><td>Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it.</td></tr><tr><td><code>/create-formal-verification-skill</code></td><td>Generate a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, &quot;model-check this race&quot;, &quot;prove this invariant&quot;, or when concurrency, retries, state machines, parsers, or unsafe code need more than tests.</td><td><code>/create-formal-verification-skill &lt;task, scope, and proof&gt;</code></td><td>Generate a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits.</td></tr><tr><td><code>/create-verification-skill</code></td><td>Generate a project-local verification skill that drives your app the way a user does ,  any language, framework, or platform. Use for /create-verification-skill, &quot;make a control skill for this repo&quot;, or when a project has no scripted way to prove UI/CLI/service behavior.</td><td><code>/create-verification-skill &lt;task, scope, and proof&gt;</code></td><td>Generate a project-local verification skill that drives your app the way a user does ,  any language, framework, or platform.</td></tr><tr><td><code>/ketchup</code></td><td>Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /ketchup.</td><td><code>/ketchup &lt;task, scope, and proof&gt;</code></td><td>Catch the user up on what changed in this chat since their last message, in plain words and small visuals.</td></tr><tr><td><code>/ketchup-video</code></td><td>Catch the user up like /ketchup, with a short subtitled video of slides for what happened and the waiting calls as text under it. Use for /ketchup-video.</td><td><code>/ketchup-video &lt;task, scope, and proof&gt;</code></td><td>Catch the user up like /ketchup, with a short subtitled video of slides for what happened and the waiting calls as text under it.</td></tr><tr><td><code>/maintain-formal-verification-skill</code></td><td>Bring a project&#x27;s formal verification back in line with the code after the code changes: find the commits that touched verified code, update the model, harness, or properties to describe the code as it is now, rerun, and say whether each failure is drift in the verification or a bug in the code. Use for /maintain-formal-verification-skill, &quot;is the model still true to the code&quot;, or after merges and refactors that touched verified code without rechecking it.</td><td><code>/maintain-formal-verification-skill &lt;task, scope, and proof&gt;</code></td><td>Bring a project&#x27;s formal verification back in line with the code after the code changes: find the commits that touched verified code, update the model, harness, or properties to describe the code as it is now, rerun, and say whether each failure is drift in the verification or a bug in the code.</td></tr><tr><td><code>/maintain-verification-skill</code></td><td>Periodic pass that keeps a project&#x27;s verification skill and feature map honest: parallel source readers per feature, one live session driving every feature, at most one PR of proven corrections. Use for /maintain-verification-skill or &quot;audit the verify skill&quot;.</td><td><code>/maintain-verification-skill &lt;task, scope, and proof&gt;</code></td><td>Periodic pass that keeps a project&#x27;s verification skill and feature map honest: parallel source readers per feature, one live session driving every feature, at most one PR of proven corrections.</td></tr><tr><td><code>/show-me-your-work</code></td><td>Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). Local by default; commit it when a reviewer needs the trail to trust the result. Use for /show-me-your-work, autonomous or multi-phase runs, or work a human reviews after stepping away.</td><td><code>/show-me-your-work &lt;task, scope, and proof&gt;</code></td><td>Append-only decision rows with evidence paths.</td></tr></tbody></table></div></details>
+<details class="catalog"><summary>Engineering principles (24 skills)</summary><div class="table-wrap"><table><thead><tr><th>Skill</th><th>What it does</th><th>How to invoke it</th><th>Expected result</th></tr></thead><tbody><tr><td><code>/principle-attack-the-premise</code></td><td>Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it.</td><td><code>/principle-attack-the-premise Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-boundary-discipline</code></td><td>Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions.</td><td><code>/principle-boundary-discipline Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-build-the-lever</code></td><td>Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun.</td><td><code>/principle-build-the-lever Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-encode-lessons-in-structure</code></td><td>Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text.</td><td><code>/principle-encode-lessons-in-structure Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-exhaust-the-design-space</code></td><td>Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing.</td><td><code>/principle-exhaust-the-design-space Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-experience-first</code></td><td>Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones.</td><td><code>/principle-experience-first Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-explain-the-number</code></td><td>Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think.</td><td><code>/principle-explain-the-number Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-fix-root-causes</code></td><td>Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.</td><td><code>/principle-fix-root-causes Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-foundational-thinking</code></td><td>Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious.</td><td><code>/principle-foundational-thinking Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-guard-the-context-window</code></td><td>Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads.</td><td><code>/principle-guard-the-context-window Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-laziness-protocol</code></td><td>Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem.</td><td><code>/principle-laziness-protocol Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-make-operations-idempotent</code></td><td>Apply when designing commands, lifecycle steps, or processing loops that run amid crashes, restarts, and retries. Converge to the same end state regardless of partial prior runs.</td><td><code>/principle-make-operations-idempotent Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-migrate-callers-then-delete-legacy-apis</code></td><td>Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers.</td><td><code>/principle-migrate-callers-then-delete-legacy-apis Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-minimize-reader-load</code></td><td>Apply when reviewing or shaping code that&#x27;s hard to trace. Count layers between question and answer, and hidden state in the reader&#x27;s head; collapse one-caller wrappers and shrink mutable scope.</td><td><code>/principle-minimize-reader-load Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-model-the-domain</code></td><td>Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files.</td><td><code>/principle-model-the-domain Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-never-block-on-the-human</code></td><td>Apply when tempted to ask &#x27;should I do X?&#x27; on reversible work.</td><td><code>/principle-never-block-on-the-human Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-outcome-oriented-execution</code></td><td>Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don&#x27;t preserve smooth intermediate states with throwaway compatibility code.</td><td><code>/principle-outcome-oriented-execution Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-prove-it-works</code></td><td>Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or &#x27;it compiles.&#x27;</td><td><code>/principle-prove-it-works Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-redesign-from-first-principles</code></td><td>Apply when integrating a new requirement into an existing design.</td><td><code>/principle-redesign-from-first-principles Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-separate-before-serializing-shared-state</code></td><td>Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant.</td><td><code>/principle-separate-before-serializing-shared-state Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-sequence-verifiable-units</code></td><td>Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer.</td><td><code>/principle-sequence-verifiable-units Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-subtract-before-you-add</code></td><td>Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base.</td><td><code>/principle-subtract-before-you-add Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-test-behavior-not-implementation</code></td><td>Apply when you write, change, or keep a test. Assert what the code&#x27;s users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change.</td><td><code>/principle-test-behavior-not-implementation Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr><tr><td><code>/principle-type-system-discipline</code></td><td>Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas.</td><td><code>/principle-type-system-discipline Apply this principle to the current change.</code></td><td>The change follows the named rule and the diff proves it.</td></tr></tbody></table></div></details>
+      </section>
+
+      <section id="recipes">
+        <h2>Daily recipes</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Situation</th><th>Prompt</th><th>What runs</th><th>Completion evidence</th></tr></thead>
+            <tbody>
+              <tr><td>A defect with an unknown cause</td><td><code>/wstack-mode Reproduce and root-cause X.</code></td><td>Bug fix plus <code>how</code>, <code>why</code>, and <code>tdd</code> when useful</td><td>Before and after reproduction, focused tests, actual diff</td></tr>
+              <tr><td>A risky design choice</td><td><code>/architect Design X. Compare two legal shapes.</code></td><td>Foundational thinking, domain model, type discipline, optional <code>arena</code></td><td>Chosen shape, rejected alternatives, updated types</td></tr>
+              <tr><td>Independent review coverage</td><td><code>/swarm Split this PR into independent slices.</code></td><td>Parallel read-only or implementation workers</td><td>One consolidated <code>PASS</code>, <code>ISSUES</code>, or <code>BLOCKED</code> result</td></tr>
+              <tr><td>A hard second opinion</td><td><code>/interrogate Try to break this design.</code></td><td>Adversarial review with run-backed findings</td><td>Proven findings with file, line, and reproduction evidence</td></tr>
+              <tr><td>A rewrite or migration</td><td><code>/wstack-mode Migrate X to Y in verifiable units.</code></td><td>Multi-phase plan, refactoring, idempotency, outcome-oriented execution</td><td>Each unit ends green before the next unit starts</td></tr>
+              <tr><td>A performance claim</td><td><code>/wstack-mode Improve X from N to a target.</code></td><td>Performance playbook plus benchmark checklist</td><td>Method, sample count, baseline, post-change measurement, limiter</td></tr>
+              <tr><td>A live runtime symptom</td><td><code>/wstack-mode Investigate this idle CPU spin from the trace.</code></td><td>Runtime or trace forensics</td><td>Captured artifact, causal trace, reproduction, targeted fix</td></tr>
+              <tr><td>PR review and CI cleanup</td><td><code>/wstack-mode Babysit this PR until review-ready.</code></td><td>Babysit, blast radius, no-comments, verification</td><td>Comments answered, checks green, final diff reviewed</td></tr>
+              <tr><td>An unattended run</td><td><code>/wstack-mode Keep going until this predicate passes.</code></td><td>Autonomous run plus decision log</td><td>Machine-checkable done predicate and evidence trail</td></tr>
+              <tr><td>A confusing PR or subsystem</td><td><code>/teach Explain this subsystem and its main tradeoffs.</code></td><td><code>how</code> plus <code>why</code></td><td>Current runtime flow, rationale, limits, and source pointers</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <span class="label">Prompt pattern</span>
+          Write four things: the desired outcome, the scope, the evidence that proves success, and any irreversible action that must pause for approval.
+        </div>
+      </section>
+
+      <section id="maintenance">
+        <h2>Maintenance</h2>
+        <p>After pulling catalog changes, rerun the installer. It is idempotent and replaces only the marked wstack block and links owned by this project.</p>
+        <pre><code>git pull
+bin/catalog install wstack
+tools/wstack/wstack status</code></pre>
+        <p>See <code>README.md</code> for quick start and <code>RUNBOOK.md</code> for troubleshooting, lifecycle commands, and the exact registration surfaces.</p>
+      </section>
+
+      <footer>
+        <p>Source: cursor/plugins/pstack 0.15.48. Copilot adaptation is in the wstack repository.</p>
+        <p>License and attribution: <code>LICENSE</code>, <code>NOTICE.md</code>, and <code>UPSTREAM.txt</code>.</p>
+      </footer>
+    </main>
+  </div>
+  <a class="totop" href="#top" aria-label="Back to top" id="totop">Top</a>
+  <script>
+    const progress = document.getElementById("progress");
+    const totop = document.getElementById("totop");
+    const links = [...document.querySelectorAll(".rail a")];
+    const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    function updateView() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.width = `${max > 0 ? (scrollY / max) * 100 : 0}%`;
+      totop.classList.toggle("show", scrollY > 500);
+      let active = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 120) active = section;
+      }
+      links.forEach(link => link.classList.toggle("active", link.getAttribute("href") === `#${active?.id}`));
+    }
+    addEventListener("scroll", updateView, { passive: true });
+    addEventListener("resize", updateView);
+    updateView();
+  </script>
+</body>
+</html>
