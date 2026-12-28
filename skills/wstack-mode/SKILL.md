@@ -59,10 +59,15 @@ Load these wstack skills when the work calls for them:
 
 ## Model policy
 
-For every subagent, set `model: mai-code-2`, reasoning effort `high`, and
-context tier `long_context`. If `mai-code-2` is unavailable, retry once with
-`gpt-6.2-sol` at the same effort and context tier, then report that the fallback
-ran. Never use Auto or an Anthropic fallback.
+If the current user request explicitly names a model that the session exposes,
+set that exact model for every subagent. Use `high` reasoning and
+`long_context` when supported. If the named model is unavailable, stop and
+report the blocker without substituting another model.
+
+Otherwise, set `model: mai-code-2`, reasoning effort `high`, and context tier
+`long_context`. If `mai-code-2` is unavailable, retry once with `gpt-6.2-sol`
+at the same effort and context tier, then report that the fallback ran. Never
+use Auto or an Anthropic fallback.
 
 ## Final check
 

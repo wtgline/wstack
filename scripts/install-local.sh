@@ -50,9 +50,11 @@ work or spawning an agent.
 Specialized user and repository skills take priority when their trigger is more
 specific. This package never overrides repository rules.
 
-All delegated work uses `mai-code-2`, `high` reasoning, and `long_context`.
-If `mai-code-2` is unavailable, retry once with `gpt-6.2-sol` at the same
-effort and context tier and report the fallback.
+If the current user request explicitly names a model that the session exposes,
+all delegated work uses that exact model. Do not substitute it silently.
+Otherwise, all delegated work uses `mai-code-2`, `high` reasoning, and
+`long_context`. If `mai-code-2` is unavailable, retry once with `gpt-6.2-sol`
+at the same effort and context tier and report the fallback.
 Never use Auto, an Anthropic model, or an Anthropic fallback.
 # wstack-end
 EOF

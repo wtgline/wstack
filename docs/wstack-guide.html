@@ -163,7 +163,7 @@ footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--bord
         <div class="meta">
           <span>Upstream reference: cursor/plugins pstack 0.15.48</span>
           <span>Target: GitHub Copilot CLI</span>
-          <span>Policy: mai-code-2, then one gpt-6.2-sol fallback</span>
+          <span>Policy: explicit available model, otherwise mai-code-2 then one gpt-6.2-sol fallback</span>
         </div>
       </header>
 
@@ -241,8 +241,8 @@ footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--bord
               <tr><td>Agent skills</td><td><span class="tag supported">Supported</span></td><td>All upstream skills are registered as personal skills.</td><td>The Copilot adapter is read first.</td></tr>
               <tr><td>Engineering playbooks</td><td><span class="tag supported">Supported</span></td><td>All 22 playbooks remain available.</td><td>Todo and tool names are mapped to Copilot.</td></tr>
               <tr><td>Custom worker agents</td><td><span class="tag supported">Supported</span></td><td>Three markdown agents are registered globally.</td><td>Agent frontmatter is Copilot-compatible.</td></tr>
-              <tr><td>Parallel workers</td><td><span class="tag supported">Supported</span></td><td>Copilot <code>task</code> agents or a dynamic workflow.</td><td>Every worker uses the MAI-first model policy with a GPT-6.2 Sol fallback.</td></tr>
-              <tr><td>Model role configuration</td><td><span class="tag partial">Adapted</span></td><td>MAI Code 2 for all delegated work, with one GPT-6.2 Sol fallback.</td><td>No per-role model list, Auto, or Anthropic fallback.</td></tr>
+              <tr><td>Parallel workers</td><td><span class="tag supported">Supported</span></td><td>Copilot <code>task</code> agents or a dynamic workflow.</td><td>Every worker honors an explicit available model, then uses the MAI-first policy with a GPT-6.2 Sol fallback.</td></tr>
+              <tr><td>Model role configuration</td><td><span class="tag partial">Adapted</span></td><td>An explicit available model overrides MAI Code 2 and its one GPT-6.2 Sol fallback.</td><td>No per-role model list, Auto, or Anthropic fallback.</td></tr>
               <tr><td>Todo tracking</td><td><span class="tag supported">Supported</span></td><td>Session todo state.</td><td>Playbook phases are copied into the active session.</td></tr>
               <tr><td>Verification scripts</td><td><span class="tag supported">Supported</span></td><td>Package, discovery, agent, and lifecycle checks.</td><td>Project commands remain the authority for code behavior.</td></tr>
               <tr><td>Long-running loops</td><td><span class="tag partial">Replaced</span></td><td>Copilot scheduled prompts or dynamic workflows.</td><td>Cursor <code>/loop</code> is not used.</td></tr>

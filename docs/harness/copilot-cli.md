@@ -33,7 +33,12 @@ Use `adapters/copilot.md` as the authoritative map. In particular:
 
 ## Models
 
-Every delegated task uses:
+If the current user request explicitly names a model that the session exposes,
+every delegated task uses that exact model. Use the highest normal reasoning
+setting and a long context tier when the model supports them. If the named
+model is unavailable, stop and report the exact blocker without substituting.
+
+Without an explicit override, every delegated task uses:
 
 - primary model: `mai-code-2`
 - reasoning effort: `high`
@@ -42,7 +47,8 @@ Every delegated task uses:
 If `mai-code-2` is unavailable, retry the same task once with
 `gpt-6.2-sol` at `high` reasoning and `long_context`. Report the fallback.
 
-Never use Auto or an Anthropic fallback.
+Never use Auto or an Anthropic fallback. An explicit override does not remove
+these prohibitions.
 
 ## Unsupported features
 

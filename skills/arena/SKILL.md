@@ -18,11 +18,13 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick two or three independent runners. Every runner uses
-`mai-code-2`, `high` reasoning, and `long_context`. If MAI Code 2 is
-unavailable, retry that runner once with `gpt-6.2-sol` at the same effort and
-context tier. Never use Auto or an Anthropic fallback. Add more runners only
-when the design directions are meaningfully different.
+3. Pick two or three independent runners. If the current request explicitly
+names a model that the session exposes, every runner uses that exact model. If
+it is unavailable, stop and report the error without substituting. Otherwise,
+every runner uses `mai-code-2`, `high` reasoning, and `long_context`. If MAI
+Code 2 is unavailable, retry that runner once with `gpt-6.2-sol` at the same
+effort and context tier. Never use Auto or an Anthropic fallback. Add more
+runners only when the design directions are meaningfully different.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out

@@ -20,7 +20,9 @@ the upstream MIT license and attribution in `LICENSE`, `NOTICE.md`, and
 - Three personal agents: `wstack-worker`, `wstack-agent`, and
   `comment-sicko`
 - Copilot mappings for Cursor-only tools and features
-- Primary delegation settings: `mai-code-2`, `high` reasoning, and
+- Explicit user-requested models override the default when the session exposes
+  them
+- Default delegation settings: `mai-code-2`, `high` reasoning, and
   `long_context`, with one fallback to `gpt-6.2-sol`
 - A ban on Auto and Anthropic fallbacks
 
@@ -84,8 +86,10 @@ copilot --agent wstack-worker \
   --reasoning-effort high
 ```
 
-If MAI Code 2 is unavailable, retry the same worker with
-`--model gpt-6.2-sol`. Do not use Auto or another fallback.
+If the request explicitly names another available model, pass that exact model
+instead. Do not silently substitute it if it is unavailable. Without an
+override, retry an unavailable MAI Code 2 worker once with
+`--model gpt-6.2-sol`. Do not use Auto or an Anthropic fallback.
 
 The same personal agent is also available from Copilot CLI:
 

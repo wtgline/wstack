@@ -94,11 +94,16 @@ Use `wstack-worker` when a custom worker fits. Otherwise use a Copilot
 `general-purpose`, `explore`, `code-review`, `research`, or `security-review`
 agent that matches the task.
 
-Every delegated task uses `model: mai-code-2`,
-`reasoning_effort: high`, and `context_tier: long_context`.
-If MAI Code 2 is unavailable, retry the same task once with `gpt-6.2-sol` at
-`high` reasoning and `long_context`. Never use Auto or an Anthropic fallback.
-If both allowed models are unavailable, stop and report the exact error.
+If the current user request explicitly names a model that the session exposes,
+every delegated task uses that exact model, with `reasoning_effort: high` and
+`context_tier: long_context` when supported. If it is unavailable, report the
+exact error without substituting another model.
+
+Otherwise, every delegated task uses `model: mai-code-2`,
+`reasoning_effort: high`, and `context_tier: long_context`. If MAI Code 2 is
+unavailable, retry the same task once with `gpt-6.2-sol` at `high` reasoning
+and `long_context`. Never use Auto or an Anthropic fallback. If both default
+models are unavailable, stop and report the exact error.
 
 Keep each brief narrow. Give the goal, scope, file pointers, done predicate, and
 required result format. Review every result and verify the integrated change.

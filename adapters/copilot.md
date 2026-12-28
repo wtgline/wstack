@@ -4,16 +4,21 @@ Use this adapter for every wstack skill in Copilot CLI.
 
 ## Model policy
 
-Use `mai-code-2` explicitly for every delegated task. Set reasoning effort to
-`high` and context tier to `long_context`.
+If the current request explicitly names a model that the session exposes, use
+that exact model for every delegated task. Use `high` reasoning and
+`long_context` when the model supports them. Do not silently substitute another
+model. If the named model is unavailable, stop and report the exact blocker.
 
-If `mai-code-2` is unavailable, retry the same task once with `gpt-6.2-sol`,
-also at `high` reasoning and `long_context`. Report the fallback in the result.
-Do not try another model after that fallback.
+Without an explicit model override, use `mai-code-2` for every delegated task.
+Set reasoning effort to `high` and context tier to `long_context`. If
+`mai-code-2` is unavailable, retry the same task once with `gpt-6.2-sol`, also
+at `high` reasoning and `long_context`. Report the fallback in the result. Do
+not try another model after that fallback.
 
 Never select, request, or fall back to an Anthropic model. Never use Auto.
-If both `mai-code-2` and `gpt-6.2-sol` are unavailable, stop and report the
-exact blocker.
+An explicit model override does not remove these prohibitions. If both
+`mai-code-2` and `gpt-6.2-sol` are unavailable, stop and report the exact
+blocker.
 
 Do not reproduce an original wstack model table that conflicts with this policy.
 

@@ -104,18 +104,21 @@ Read `adapters/copilot.md`. The Copilot adapter maps supported operations to
 Copilot tools. If no equivalent exists, the workflow must name the skipped step
 and its reason.
 
-### An Anthropic or Auto model is requested
+### A model override is requested
 
-Retry once with `gpt-6.2-sol`. If that model is also unavailable, stop the run.
-The package allows no other model fallback.
+If the current request explicitly names a model that the session exposes, use
+that exact model. If it is unavailable, stop and report the exact blocker.
+Never silently substitute another model. Auto and Anthropic models remain
+prohibited.
 Run:
 
 ```bash
 rg -n 'claude-|auto|inherit-parent' tools/wstack/skills
 ```
 
-Some historical model names can remain in upstream reference guides. Active
-skills must route to `mai-code-2`, then `gpt-6.2-sol` once.
+Some historical model names can remain in upstream reference guides. Without
+an explicit override, active skills must route to `mai-code-2`, then
+`gpt-6.2-sol` once.
 
 ## Update
 

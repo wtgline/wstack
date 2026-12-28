@@ -18,10 +18,11 @@ Run these commands from the `wstack` project directory:
 2. `./wstack install`
 3. `./wstack verify`
 
-The default delegated model is `mai-code-2` with `high` reasoning and
-`long_context`. If it is unavailable, retry once with `gpt-6.2-sol` at the same
-effort and context tier. Never write a Cursor model rule, use Auto, or select an
-Anthropic fallback.
+An explicit model named in the current request overrides the default when the
+session exposes that model. The default delegated model is `mai-code-2` with
+`high` reasoning and `long_context`. If it is unavailable, retry once with
+`gpt-6.2-sol` at the same effort and context tier. Never write a Cursor model
+rule, use Auto, or select an Anthropic fallback.
 
 Report the package path, discovered skill count, worker-agent state, and startup
 instruction state.
