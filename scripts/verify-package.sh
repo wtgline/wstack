@@ -7,6 +7,7 @@ package_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [[ -f "$package_dir/skills/wstack-mode/SKILL.md" ]]
 [[ -f "$package_dir/agents/wstack-worker.md" ]]
 [[ -f "$package_dir/docs/index.html" ]]
+[[ -f "$package_dir/docs/assets/wstack-demo.gif" ]]
 [[ -f "$package_dir/assets/wstack-demo.gif" ]]
 [[ -f "$package_dir/assets/wstack-social-preview.png" ]]
 rg -q 'mai-code-2' "$package_dir/adapters/copilot.md"
