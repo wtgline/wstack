@@ -16,12 +16,17 @@
 
 ## Completed on GitHub
 
-- [ ] Push the launch-readiness commit.
-- [ ] Create the `v0.1.1` release.
-- [ ] Add repository topics and homepage.
-- [ ] Enable GitHub Pages from `main` under `/docs`.
-- [ ] Trigger a real `skills add` event for skills.sh indexing.
-- [ ] Confirm the release, Pages URL, demo, and badge links resolve.
+- [x] Push the launch-readiness commits.
+- [x] Create the `v0.1.1` release.
+- [x] Add repository topics and homepage.
+- [x] Enable GitHub Pages from `main` under `/docs`.
+- [x] Trigger a real `skills add` event for skills.sh indexing.
+- [x] Confirm the release, Pages URL, demo, and badge links resolve.
+- [x] Reach a 100% GitHub community profile.
+- [x] Pass the GitHub Actions package and discovery workflow.
+
+The skills.sh repository page is live and direct installation discovers all 61
+skills. Its public install counter may take longer to refresh.
 
 ## Remaining human actions
 
