@@ -6,20 +6,22 @@
   <meta name="note-summary" content="William Stack user guide, with commands, all 61 skills, 22 playbooks, parity notes, and verification expectations.">
   <meta name="note-status" content="active">
   <meta name="note-tags" content="copilot, wstack, parity, agents, skills">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%234fd18b'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-size='38' font-weight='700' fill='%230b0f0e'%3EW%3C/text%3E%3C/svg%3E">
   <title>wstack user and parity guide</title>
   <style>
 :root {
-  color-scheme: light;
-  --page-bg: #fdf6ec;
-  --panel-bg: #fbebd5;
-  --text: #264653;
-  --muted: #7a5c46;
-  --border: #e9c46a;
-  --accent: #e76f51;
-  --accent-soft: #fde2d4;
-  --code-bg: #fbebd5;
-  --shadow-sm: 0 1px 3px #00000016;
-  --shadow-md: 0 4px 14px #0000000d;
+  color-scheme: dark;
+  --page-bg: #0b0f0e;
+  --panel-bg: #111816;
+  --text: #f4f1e8;
+  --muted: #8ea198;
+  --border: #283a34;
+  --accent: #4fd18b;
+  --accent-soft: #14231d;
+  --accent-warm: #e5b35c;
+  --code-bg: #111816;
+  --shadow-sm: 0 1px 3px #00000045;
+  --shadow-md: 0 4px 14px #00000038;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -27,7 +29,7 @@ body {
   margin: 0;
   background: var(--page-bg);
   color: var(--text);
-  font: 16px/1.6 "DejaVu Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 17px/1.65 "Avenir Next", "Segoe UI", sans-serif;
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -48,11 +50,16 @@ pre code { padding: 0; background: none; }
 main { min-width: 0; padding: 4rem 0 5rem; }
 header { margin-bottom: 2rem; }
 .eyebrow { margin-bottom: .8rem; color: var(--accent); }
-h1, h2, h3 { font-family: "DejaVu Serif", Georgia, "Times New Roman", serif; line-height: 1.2; }
+h1, h2, h3 { font-family: "Avenir Next", "Segoe UI", sans-serif; line-height: 1.15; }
 h1 { max-width: 900px; margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.2rem); }
 h2 { margin: 0; padding-bottom: .45rem; border-bottom: 1px solid var(--border); font-size: clamp(1.4rem, 3vw, 1.9rem); scroll-margin-top: 1rem; }
 h3 { margin: 1.8rem 0 .7rem; font-size: 1.1rem; }
 .dek { max-width: 780px; color: var(--muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.4rem 0 1.7rem; }
+.button { display: inline-flex; min-height: 42px; align-items: center; padding: .65rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-bg); color: var(--text); font-weight: 700; text-decoration: none; }
+.button.primary { border-color: var(--accent); background: var(--accent); color: var(--page-bg); }
+.button:hover { border-color: var(--accent); text-decoration: none; }
+.hero-demo { display: block; width: 100%; max-width: 900px; margin: 1.5rem 0 2rem; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-md); }
 .meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1.2rem; color: var(--muted); font-size: .86rem; }
 section { margin-bottom: 3.4rem; }
 p, ul, ol { margin: .8rem 0; }
@@ -94,7 +101,7 @@ li { margin: .3rem 0; }
 .card { padding: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); box-shadow: var(--shadow-sm); }
 .card h3 { margin: 0 0 .35rem; font-size: 1rem; }
 .card p { margin: .35rem 0; color: var(--muted); font-size: .9rem; }
-.metric { display: block; margin-bottom: .2rem; color: var(--accent); font-size: 2rem; font-weight: 750; line-height: 1; }
+.metric { display: block; margin-bottom: .2rem; color: var(--accent-warm); font-size: 2rem; font-weight: 750; line-height: 1; }
 .table-wrap { width: 100%; overflow-x: auto; margin: 1rem 0 1.4rem; background: var(--page-bg); }
 table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .91rem; }
 th, td { padding: .7rem .85rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
@@ -159,7 +166,13 @@ footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--bord
       <header>
         <div class="eyebrow">wstack · William Stack</div>
         <h1>wstack user and parity guide</h1>
-        <p class="dek">How to use every skill and playbook, what wstack preserves from Cursor pstack, and where Copilot uses a different runtime feature.</p>
+        <p class="dek">A rigorous engineering workflow for GitHub Copilot CLI. Start with the outcome, route it through design and independent review, and finish with proof from the real artifact.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="https://github.com/wtgline/wstack#install">Install WStack</a>
+          <a class="button" href="https://github.com/wtgline/wstack">View repository</a>
+          <a class="button" href="https://github.com/wtgline/wstack/blob/main/LAUNCH_CHECKLIST.md">Launch checklist</a>
+        </div>
+        <img class="hero-demo" src="../assets/wstack-demo.gif" alt="WStack routes a duplicate-upload investigation through tracing, design, review, and verification">
         <div class="meta">
           <span>Upstream reference: cursor/plugins pstack 0.15.48</span>
           <span>Target: GitHub Copilot CLI</span>
@@ -298,9 +311,11 @@ Verified result</code></pre>
 
       <section id="install">
         <h2>Install and verify</h2>
-        <pre><code>bin/catalog doctor wstack
-bin/catalog install wstack
-tools/wstack/wstack verify</code></pre>
+        <pre><code>git clone https://github.com/wtgline/wstack.git
+cd wstack
+./wstack doctor
+./wstack install
+./wstack verify</code></pre>
         <p>The installer registers 61 skills, creates three agent links, and adds one marked startup block. Start a new Copilot or GitHub Copilot CLI session after installation.</p>
         <h3>Expected verification output</h3>
         <pre><code>Package OK: 61 skills, 22 playbooks
@@ -383,8 +398,8 @@ Install OK: startup instruction, worker agents, and all skills discovered</code>
         <h2>Maintenance</h2>
         <p>After pulling catalog changes, rerun the installer. It is idempotent and replaces only the marked wstack block and links owned by this project.</p>
         <pre><code>git pull
-bin/catalog install wstack
-tools/wstack/wstack status</code></pre>
+./wstack install
+./wstack status</code></pre>
         <p>See <code>README.md</code> for quick start and <code>RUNBOOK.md</code> for troubleshooting, lifecycle commands, and the exact registration surfaces.</p>
       </section>
 

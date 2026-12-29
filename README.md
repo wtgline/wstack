@@ -1,34 +1,51 @@
-# wstack
+# WStack
 
-Rigorous engineering workflows for GitHub Copilot CLI.
+**Rigorous engineering workflows for GitHub Copilot CLI.**
 
-## Fork and attribution
+WStack turns a vague coding-agent request into an inspectable workflow: understand
+the system, choose the smallest design, implement, review adversarially, and prove
+the result on the real artifact.
 
-`wstack` is a downstream fork and adaptation of
-[`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack)
-`0.15.48` for GitHub Copilot CLI.
+[![Release](https://img.shields.io/github/v/release/wtgline/wstack?display_name=tag)](https://github.com/wtgline/wstack/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Agent Skills](https://img.shields.io/badge/61-agent%20skills-2ea44f)](skills)
+[![Playbooks](https://img.shields.io/badge/22-playbooks-2ea44f)](skills/wstack-engine/playbooks)
 
-This repository is not affiliated with Cursor, GitHub, or Microsoft. It preserves
-the upstream MIT license and attribution in `LICENSE`, `NOTICE.md`, and
-`UPSTREAM.txt`. Files derived from pstack remain subject to that license.
+```bash
+npx skills add wtgline/wstack
+```
 
-## What it adds
+![WStack routes a task through design, implementation, review, and verification](assets/wstack-demo.gif)
 
-- 61 reusable Copilot skills
-- 22 engineering playbooks
-- `wstack-mode`, the default router for non-trivial engineering tasks
-- Three personal agents: `wstack-worker`, `wstack-agent`, and
-  `comment-sicko`
-- Copilot mappings for Cursor-only tools and features
-- Explicit user-requested models override the default when the session exposes
-  them
-- Default delegation settings: `mai-code-2`, `high` reasoning, and
-  `long_context`, with one fallback to `gpt-6.2-sol`
-- A ban on Auto and Anthropic fallbacks
+## Why WStack
 
-## Install
+Most coding-agent prompts describe an outcome. WStack adds the operating method:
 
-Clone the repository, then run:
+- **Start with evidence.** Reproduce or trace behavior before changing it.
+- **Name the data shape first.** Make architecture explicit before implementation.
+- **Use the smallest complete change.** Delete dead paths instead of building over them.
+- **Review independently.** `interrogate`, `blast-radius`, and `swarm` find provable issues.
+- **Verify the real artifact.** Run the feature, test, benchmark, or user path, not a proxy.
+- **Resume without rediscovery.** Checkpoints and decision trails preserve the current state.
+
+The package contains **61 skills**, **22 task playbooks**, and **3 reusable agents**
+adapted for GitHub Copilot CLI.
+
+## Choose the install
+
+### Install the skills
+
+Use the Agent Skills CLI when you want the skill catalog without personal agents
+or global startup instructions:
+
+```bash
+npx skills add wtgline/wstack
+```
+
+### Install the complete Copilot stack
+
+The complete installer links skills and agents, adds one marked startup block,
+and verifies discovery:
 
 ```bash
 git clone https://github.com/wtgline/wstack.git
@@ -37,73 +54,77 @@ cd wstack
 ./wstack install
 ```
 
-The installer:
+Start a new Copilot session after installation. The startup instruction loads
+`wstack-mode` for non-trivial engineering work while repository-specific rules
+remain higher priority.
 
-1. Registers `skills/` with Copilot.
-2. Creates personal skill links for Copilot discovery.
-3. Registers the worker agents under `$COPILOT_HOME/agents`.
-4. Adds a marked startup block to
-   `$COPILOT_HOME/copilot-instructions.md`.
-5. Verifies all skills, agents, and startup instructions.
-
-Start a new Copilot CLI session after installation.
-
-## Use it
-
-For normal engineering work, state the goal and how to verify it. The startup
-instruction loads `wstack-mode` for non-trivial tasks.
-
-Example:
-
-```text
-Investigate why message edits return 401 in the local lab. Reproduce it,
-trace the root cause, fix it, and run the smallest end-to-end test.
-```
-
-For direct invocation:
-
-```text
-/wstack-mode
-```
-
-Use a specific skill when you already know the workflow:
-
-```text
-/investigate
-/bug-fix
-/architect
-/interrogate
-/swarm
-/tdd
-/technical-writing
-```
-
-To start a dedicated worker:
+### Install as a Copilot plugin
 
 ```bash
-copilot --agent wstack-worker \
-  --model mai-code-2 \
-  --reasoning-effort high
+copilot plugin install wtgline/wstack
 ```
 
-If the request explicitly names another available model, pass that exact model
-instead. Do not silently substitute it if it is unavailable. Without an
-override, retry an unavailable MAI Code 2 worker once with
-`--model gpt-6.2-sol`. Do not use Auto or an Anthropic fallback.
+## Start with the outcome
 
-The same personal agent is also available from Copilot CLI:
+You normally do not need to choose a skill. State the work and its proof:
 
-```bash
-copilot --agent wstack-worker
+```text
+Investigate why attachment retries create duplicates. Reproduce the failure,
+trace the first bad state transition, fix it, and run the smallest end-to-end
+proof.
 ```
 
-Repository-specific skills and instructions take priority. The Copilot adapter
-in `adapters/copilot.md` owns tool names and model policy. Upstream Cursor guides
-under `docs/guide/` are reference-only.
+WStack selects a playbook, loads focused skills, and creates verifiable phases.
+Common entry points include:
 
-## Maintain
+| Task | Workflow |
+|---|---|
+| Understand a subsystem | `/how` |
+| Diagnose a regression | `/wstack-mode Fix...` |
+| Design a new boundary | `/architect` |
+| Challenge a proposal | `/interrogate` |
+| Review independent areas | `/swarm` |
+| Build test-first | `/tdd` |
+| Check a state machine | `/statechart` |
+| Preserve long-run decisions | `/show-me-your-work` |
 
-Check the package:
+## Flagship workflows
+
+### `bug-fix`: reproduce before repair
+
+1. Establish the failing behavior.
+2. Trace the symptom to the first bad boundary or state transition.
+3. Fix the root cause.
+4. Add the cheapest focused regression proof.
+5. Run the matching project test and end-to-end path.
+
+### `architect`: make the shape inspectable
+
+Sketch data types, signatures, ownership, concurrency, and module boundaries
+before implementation locks in the wrong shape. Competing architectures move
+to `arena`; contested proposals move to `interrogate`.
+
+### `interrogate`: keep only provable findings
+
+Independent reviewers try to break the change, but each survives only when it
+can be demonstrated from the diff, code path, existing checks, or a focused run.
+The result separates blockers from noise.
+
+## Package
+
+| Component | What it provides |
+|---|---|
+| `skills/` | 61 focused skills and supporting references |
+| `skills/wstack-engine/playbooks/` | 22 ordered engineering workflows |
+| `agents/` | `wstack-worker`, `wstack-agent`, and `comment-sicko` |
+| `adapters/copilot.md` | Copilot tool mapping and model policy |
+| `scripts/` | Idempotent install, uninstall, status, and verification |
+| `docs/wstack-guide.html` | Full parity and usage guide |
+
+See the [complete guide](docs/wstack-guide.html) for the skill catalog, playbook
+matrix, Copilot parity notes, and daily recipes.
+
+## Verify
 
 ```bash
 ./wstack doctor
@@ -111,23 +132,35 @@ Check the package:
 ./wstack verify
 ```
 
-After pulling an update, run:
+Expected result:
 
-```bash
-./wstack install
+```text
+Package OK: 61 skills, 22 playbooks
+Discovered 61 enabled skills
+Install OK: startup instruction, worker agents, and all skills discovered
 ```
 
-The installer is idempotent. It replaces only the marked wstack block and
-symlinks owned by this project.
-
-Uninstall:
+The package verification is also safe to run without installing WStack:
 
 ```bash
-./wstack uninstall
+./scripts/verify-package.sh
 ```
 
-Uninstall removes personal registrations and startup instructions. It does not
-delete this project.
+## Adaptation and attribution
 
-See [RUNBOOK.md](RUNBOOK.md) for troubleshooting and the project layout.
-Open [docs/wstack-guide.html](docs/wstack-guide.html) for the visual capability and usage guide.
+WStack is a downstream adaptation of
+[`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack)
+`0.15.48` for GitHub Copilot CLI.
+
+This project is not affiliated with Cursor, GitHub, or Microsoft. Upstream MIT
+attribution is preserved in [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and
+[UPSTREAM.txt](UPSTREAM.txt). Adapted files remain subject to their applicable
+licenses.
+
+## Contributing
+
+WStack values reusable, testable workflow improvements over more prompt text.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the expected shape of a change and
+the verification gates.
+
+Report security concerns through [SECURITY.md](SECURITY.md).

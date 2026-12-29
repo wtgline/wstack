@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "wstack",
-  "version": "0.1.0",
-  "description": "Shared rigorous engineering workflows for GitHub Copilot CLI.",
+  "version": "0.1.1",
+  "description": "Rigorous investigation, implementation, review, and verification workflows for GitHub Copilot CLI.",
   "author": {
     "name": "wtgline"
   },
@@ -10,10 +10,10 @@
   "repository": "https://github.com/wtgline/wstack",
   "license": "MIT",
   "keywords": [
-    "copilot",
-    "wstack",
-    "workflow",
-    "engineering",
+    "github-copilot",
+    "agent-skills",
+    "developer-tools",
+    "engineering-workflows",
     "subagents",
     "verification"
   ]

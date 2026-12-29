@@ -15,21 +15,22 @@ Run:
 ## Project layout
 
 ```text
-tools/wstack/
-  wstack                 entry-point CLI
-  .claude-plugin/plugin.json      Copilot-compatible plugin metadata
-  adapters/copilot.md             Copilot tool and model policy
-  agents/                         personal worker agents
-  docs/harness/copilot-cli.md     Copilot and Copilot CLI harness guide
-  scripts/                        install, uninstall, and verification
-  skills/                         61 Copilot skills
-  skills/wstack-engine/playbooks/   22 engineering workflows
+wstack/
+  wstack                            entry-point CLI
+  plugin.json                      Copilot plugin metadata
+  adapters/copilot.md              Copilot tool and model policy
+  agents/                          personal worker agents
+  docs/harness/copilot-cli.md      Copilot CLI harness guide
+  scripts/                         install, uninstall, and verification
+  skills/                          61 Copilot skills
+  skills/wstack-engine/playbooks/  22 engineering workflows
 ```
 
 ## Installation
 
 ```bash
-cd tools/wstack
+git clone https://github.com/wtgline/wstack.git
+cd wstack
 ./wstack install
 ```
 
@@ -113,7 +114,7 @@ prohibited.
 Run:
 
 ```bash
-rg -n 'claude-|auto|inherit-parent' tools/wstack/skills
+rg -n 'claude-|auto|inherit-parent' skills
 ```
 
 Some historical model names can remain in upstream reference guides. Without
@@ -126,7 +127,7 @@ Pull the catalog repository and reinstall:
 
 ```bash
 git pull
-bin/catalog install wstack
+./wstack install
 ```
 
 The installer refreshes registrations without duplicating the startup block.

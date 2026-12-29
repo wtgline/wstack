@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: WStack guide
+    url: https://wtgline.github.io/wstack/
+    about: Read the full skill, playbook, installation, and parity guide.
+  - name: Private security report
+    url: https://github.com/wtgline/wstack/security/advisories/new
+    about: Report a security concern privately.

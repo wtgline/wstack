@@ -2,8 +2,6 @@
 name: wstack-engine
 description: William Stack's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for wstack, /wstack-engine, or requests to work in this style.
 disable-model-invocation: true
-icon: crown
-color: yellow
 ---
 ## Copilot adapter precedence
 

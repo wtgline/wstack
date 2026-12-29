@@ -1,7 +1,7 @@
 {
   "name": "wstack",
-  "description": "Shared rigorous engineering workflows for GitHub Copilot CLI.",
-  "version": "0.1.0",
+  "description": "Rigorous investigation, implementation, review, and verification workflows for GitHub Copilot CLI.",
+  "version": "0.1.1",
   "author": {
     "name": "wtgline"
   },
